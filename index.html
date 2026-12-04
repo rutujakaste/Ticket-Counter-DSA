@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket Counter – Answer to Sell | DSA Cinema Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cinema Marquee Header -->
+    <header class="marquee-header">
+      <div class="marquee-lights" aria-hidden="true"></div>
+      <div class="header-content">
+        <div class="brand-badge">🎟️ DSA BOX OFFICE</div>
+        <h1>Ticket Counter – Answer to Sell</h1>
+        <p class="subtitle">Serve customers in FIFO order. Answer DSA questions to sell movie tickets before they lose patience!</p>
+      </div>
+      <div class="marquee-lights" aria-hidden="true"></div>
+    </header>
+
+    <!-- Top Scoreboard & Stats HUD -->
+    <section class="stats-bar" aria-label="Game Statistics">
+      <div class="stat-card stat-lives">
+        <span class="stat-label">Remaining Lives</span>
+        <div id="livesDisplay" class="lives-hearts" aria-live="polite">❤️❤️❤️</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Current Score</span>
+        <span id="scoreDisplay" class="stat-value">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Tickets Sold</span>
+        <span id="ticketsSoldDisplay" class="stat-value">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Queue Size</span>
+        <span id="queueSizeDisplay" class="stat-value">0</span>
+      </div>
+    </section>
+
+    <!-- Game Status Banner -->
+    <div id="statusBanner" class="status-banner status-info" role="status" aria-live="polite">
+      <span class="status-icon">🎬</span>
+      <span id="statusMessage">Welcome to the Cinema Ticket Counter! Click "Serve Next Customer" to begin.</span>
+    </div>
+
+    <!-- Main Two-Column Game Arena -->
+    <main class="game-grid">
+      <!-- Left Column: Ticket Counter & DSA Question Booth -->
+      <section class="panel counter-panel" aria-label="Ticket Counter Booth">
+        <div class="panel-header">
+          <h2>🎫 Ticket Counter Window</h2>
+          <span id="counterStateBadge" class="badge badge-idle">Counter Ready</span>
+        </div>
+
+        <!-- Current Customer Being Served -->
+        <div class="current-customer-card">
+          <div class="customer-spotlight">
+            <div id="currentCustomerAvatar" class="avatar-circle">?</div>
+            <div class="customer-details">
+              <span class="detail-label">Current Customer (Front of Queue)</span>
+              <h3 id="currentCustomerName">No customer at counter</h3>
+              <p id="currentCustomerHint" class="customer-hint">Click "Serve Next Customer" to call the first customer in line.</p>
+            </div>
+          </div>
+
+          <!-- Customer Anger Meter -->
+          <div class="anger-section">
+            <div class="anger-header">
+              <span class="anger-label">Customer Anger Meter</span>
+              <span id="angerText" class="anger-percent">0% (Calm)</span>
+            </div>
+            <div class="anger-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="angerProgressTrack">
+              <div id="angerFill" class="anger-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DSA Multiple-Choice Question Card -->
+        <div id="questionArea" class="question-card">
+          <div id="questionPlaceholder" class="question-placeholder">
+            <div class="placeholder-icon">🍿</div>
+            <h3>Waiting for Next Customer</h3>
+            <p>Press <strong>Serve Next Customer</strong> to display a random DSA multiple-choice question for the front customer.</p>
+          </div>
+
+          <div id="questionContent" class="question-content hidden">
+            <div class="question-meta">
+              <span id="questionTopic" class="topic-pill">DSA</span>
+              <span class="reward-pill">+10 pts | 🎟️ 1 Ticket</span>
+            </div>
+            <h3 id="questionText" class="question-text">Question appears here</h3>
+            <div id="optionsContainer" class="options-grid">
+              <!-- Four clickable answer options injected dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: FIFO Queue & CRUD Controls -->
+      <section class="panel queue-panel" aria-label="Customer Queue and Controls">
+        <div class="panel-header">
+          <h2>👥 Customer Queue (FIFO)</h2>
+          <span class="badge badge-fifo">First In, First Out</span>
+        </div>
+
+        <!-- Front & Rear Pointer Info -->
+        <div class="pointers-grid">
+          <div class="pointer-box pointer-front">
+            <span class="pointer-title">FRONT (peek)</span>
+            <strong id="frontCustomerInfo">Empty</strong>
+          </div>
+          <div class="pointer-box pointer-rear">
+            <span class="pointer-title">REAR (last)</span>
+            <strong id="rearCustomerInfo">Empty</strong>
+          </div>
+        </div>
+
+        <!-- Visual Queue Line -->
+        <div class="queue-display-wrapper">
+          <div class="queue-direction-labels">
+            <span>⬅️ Served First (Front)</span>
+            <span>Joined Last (Rear) ➡️</span>
+          </div>
+          <div id="queueList" class="queue-list" aria-live="polite">
+            <!-- Queue customer cards injected here -->
+          </div>
+        </div>
+
+        <!-- Add Customer Form (Create) -->
+        <div class="add-customer-box">
+          <label for="customerNameInput" class="sr-only">Customer Name</label>
+          <input
+            type="text"
+            id="customerNameInput"
+            class="text-input"
+            placeholder="Enter customer name (e.g., Ananya)"
+            maxlength="24"
+          />
+          <button id="addCustomerBtn" class="btn btn-gold" type="button">
+            ➕ Add Customer
+          </button>
+        </div>
+
+        <!-- All Game Control Buttons -->
+        <div class="controls-grid">
+          <button id="serveBtn" class="btn btn-primary" type="button">
+            🎬 Serve Next Customer
+          </button>
+          <button id="updateCustomerBtn" class="btn btn-secondary" type="button">
+            ✏️ Update Customer
+          </button>
+          <button id="deleteCustomerBtn" class="btn btn-danger" type="button">
+            🗑️ Delete Customer
+          </button>
+          <button id="viewQueueBtn" class="btn btn-info" type="button">
+            📋 View Queue
+          </button>
+          <button id="restartBtn" class="btn btn-outline control-span-2" type="button">
+            🔄 Restart Game
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>Queue Data Structure: JavaScript Array (`enqueue`, `dequeue`, `peek`, `displayQueue`)</span>
+      <span>•</span>
+      <span>DSA Question Bank: Array of 20 MCQs</span>
+    </footer>
+  </div>
+
+  <!-- Modal: View Queue (Read) -->
+  <div id="viewQueueModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="viewQueueTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="viewQueueTitle">📋 Full Customer Queue (displayQueue)</h2>
+        <button class="modal-close" data-close-modal="viewQueueModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="viewQueueSummary" class="modal-summary"></div>
+        <div id="viewQueueBody" class="queue-table-container"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="viewQueueModal" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Update Customer (Update) -->
+  <div id="updateCustomerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateCustomerTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="updateCustomerTitle">✏️ Update Customer Name</h2>
+        <button class="modal-close" data-close-modal="updateCustomerModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="updateCustomerSelect">Select Customer in Queue</label>
+          <select id="updateCustomerSelect" class="text-input"></select>
+        </div>
+        <div class="form-group">
+          <label for="updateCustomerNewName">New Customer Name</label>
+          <input type="text" id="updateCustomerNewName" class="text-input" placeholder="Enter updated name" maxlength="24" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close-modal="updateCustomerModal" type="button">Cancel</button>
+        <button id="confirmUpdateBtn" class="btn btn-gold" type="button">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Delete Customer (Delete) -->
+  <div id="deleteCustomerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteCustomerTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="deleteCustomerTitle">🗑️ Delete Customer from Queue</h2>
+        <button class="modal-close" data-close-modal="deleteCustomerModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="deleteCustomerSelect">Select Customer to Remove</label>
+          <select id="deleteCustomerSelect" class="text-input"></select>
+        </div>
+        <p class="modal-note">Removing a customer takes them out of the ticket counter queue immediately.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close-modal="deleteCustomerModal" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Remove Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Game Over / You Win -->
+  <div id="endGameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="endGameTitle">
+    <div class="modal-card end-game-card">
+      <div id="endGameIcon" class="end-game-icon">🏆</div>
+      <h2 id="endGameTitle" class="end-game-title">YOU WIN!</h2>
+      <p id="endGameSubtitle" class="end-game-subtitle">All customers have been successfully served!</p>
+      <div class="final-stats">
+        <div class="final-stat-box">
+          <span>Final Score</span>
+          <strong id="finalScoreValue">0</strong>
+        </div>
+        <div class="final-stat-box">
+          <span>Tickets Sold</span>
+          <strong id="finalTicketsValue">0</strong>
+        </div>
+      </div>
+      <button id="modalRestartBtn" class="btn btn-gold btn-large" type="button">
+        🔄 Restart Game
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
